@@ -2,7 +2,7 @@
 <html lang="pt-BR">
 <head>
 <meta charset="utf-8">
-<meta name="viewport" content="width=device-width,initial-scale=1">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
 <link rel="icon" href="favicon.svg" type="image/svg+xml">
 <link rel="icon" href="favicon-32.png" sizes="32x32" type="image/png">
 <link rel="apple-touch-icon" href="apple-touch-icon.png">
@@ -97,14 +97,31 @@ button:focus-visible,input:focus-visible{outline:2px solid var(--ice);outline-of
 .note{font-size:12px;color:var(--mut);border-top:1px solid var(--line);padding-top:10px;margin-top:6px}
 .note a{color:var(--ice)}
 #tip{position:fixed;z-index:7;pointer-events:none;background:rgba(0,0,0,.8);border:1px solid var(--line);padding:5px 9px;border-radius:8px;font-size:13px;display:none}
+#mtop,#tabs{display:none}
+#toast{position:fixed;left:50%;transform:translateX(-50%);bottom:24px;z-index:9;background:rgba(8,12,24,.96);border:1px solid var(--line);border-radius:12px;padding:10px 14px;font-size:13px;max-width:calc(100vw - 32px);display:none;text-align:center}
+#toast.on{display:block}
+#globe{touch-action:none}
 @media(max-width:820px){
- #ov{left:8px;right:8px;top:8px;width:auto;padding:12px}
- #ov h1{font-size:20px}.kpi b{font-size:20px}#ov .sub{margin-bottom:8px}
- #chips{max-height:60px}
- #fl{top:auto;bottom:8px;left:8px;right:8px;width:auto;max-height:38vh;padding:12px}
+ #ov,#fl{top:auto;left:0;right:0;bottom:calc(64px + env(safe-area-inset-bottom));width:auto;max-height:none;height:min(66vh,620px);border-radius:20px 20px 0 0;border-bottom:0;overflow:auto;-webkit-overflow-scrolling:touch;padding:18px 16px 24px;display:none;overscroll-behavior:contain}
+ body[data-tab=voos] #fl,body[data-tab=mundo] #ov{display:block}
+ #ov h1,#ov .sub{display:none}
+ .kpi b{font-size:22px}
+ #chips,.wchips{max-height:none}
  .add,.hint{display:none}
- .tli{display:none}
- .wchips{max-height:44px}
+ .tli{display:block}
+ #mtop{display:flex;position:fixed;top:0;left:0;right:0;z-index:6;padding:calc(12px + env(safe-area-inset-top)) 16px 28px;justify-content:space-between;align-items:flex-start;gap:12px;background:linear-gradient(rgba(4,6,12,.9),rgba(4,6,12,0));pointer-events:none}
+ #mtop .br{font-weight:800;font-size:19px;letter-spacing:-.5px;line-height:1.1}#mtop .br span{color:#4d9fff}
+ #mtop .mk{font-size:12px;color:var(--mut);text-align:right;line-height:1.35}#mtop .mk b{color:var(--ink)}
+ #tabs{display:flex;position:fixed;left:0;right:0;bottom:0;z-index:7;background:rgba(8,12,24,.94);-webkit-backdrop-filter:blur(14px);backdrop-filter:blur(14px);border-top:1px solid var(--line);padding:6px 8px calc(6px + env(safe-area-inset-bottom));gap:6px}
+ #tabs button{flex:1;min-height:52px;border:0;background:none;color:var(--mut);border-radius:12px;font-size:12px;font-weight:600;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:3px;cursor:pointer}
+ #tabs button[aria-pressed=true]{color:var(--ink);background:rgba(255,255,255,.09)}
+ #tabs svg{width:22px;height:22px}
+ #toast{bottom:calc(76px + env(safe-area-inset-bottom))}
+ .months button{min-height:40px;font-size:13px}
+ .links a{padding:10px 12px;font-size:13px}
+ .card{padding:14px}
+}
+@media(hover:none){#tip{display:none!important}}
 }
 </style>
 <div id="globe"></div>
@@ -142,6 +159,13 @@ button:focus-visible,input:focus-visible{outline:2px solid var(--ice);outline-of
  <p class="note">Vistos conferidos em 16/12/2026; regra muda, confira a fonte oficial antes de comprar. Fonte dos voos: calendário do Google Flights, menor ida e volta por pessoa em econômica com 10 noites, coletado em <span id="chk">17/12/2026</span>. Meses mais distantes costumam ser estimativa do Google e mudam quando as cias abrem as vendas. O link do Google já abre na data mais barata do mês. As escalas mostram o caminho mais comum da rota.</p>
 </section>
 <div id="tip"></div>
+<div id="toast" role="status" aria-live="polite"></div>
+<header id="mtop"><div class="br">airplane<span>ticket</span></div><div class="mk" id="mk"></div></header>
+<nav id="tabs" aria-label="Seções">
+ <button data-t="globo" aria-pressed="true"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" aria-hidden="true"><circle cx="12" cy="12" r="9"/><path d="M3 12h18M12 3c2.5 2.8 3.8 5.8 3.8 9s-1.3 6.2-3.8 9c-2.5-2.8-3.8-5.8-3.8-9S9.5 5.8 12 3z"/></svg>Globo</button>
+ <button data-t="voos" aria-pressed="false"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" aria-hidden="true"><path d="M3 16c4-7 9-10 16-10"/><path d="M16 3l3 3-3 3"/><circle cx="4" cy="17" r="1.6"/></svg>Voos</button>
+ <button data-t="mundo" aria-pressed="false"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" aria-hidden="true"><path d="M12 21s-7-6.2-7-11.5A7 7 0 0 1 19 9.5C19 14.8 12 21 12 21z"/><circle cx="12" cy="9.5" r="2.5"/></svg>Meu mundo</button>
+</nav>
 
 <script src="https://cdn.jsdelivr.net/npm/globe.gl@2.46.2/dist/globe.gl.min.js"></script>
 <script>
@@ -269,9 +293,16 @@ function route(f){const seq=f.path||['POA',...(f.via||[]),f.id,...[...(f.via||[]
  return {pts,km,legs:seq.length-1};}
 
 let sel='TRIP',feats=[],hover=null,lvl=0,hubs=[],clickT=null,clickId=null;
-function toggleVisited(d){if(d.id==='BR')return;if(visited.has(d.id))visited.delete(d.id);else{visited.add(d.id);wish.delete(d.id)}save();saveWish();refreshPoly();renderChips();renderWish();refreshCities();tip(d)}
-function toggleWish(d){if(visited.has(d.id)){flash(d.properties.n+' já está como visitado. Dois cliques desmarcam.');return}wish.has(d.id)?wish.delete(d.id):wish.add(d.id);saveWish();refreshPoly();renderWish();tip(d)}
-function flash(t){const e=document.getElementById('wmsg');if(!e)return;e.textContent=t;clearTimeout(flash.t);flash.t=setTimeout(()=>{e.textContent=''},3500)}
+function toggleVisited(d){if(d.id==='BR')return;if(visited.has(d.id))visited.delete(d.id);else{visited.add(d.id);wish.delete(d.id)}save();saveWish();refreshPoly();renderChips();renderWish();refreshCities();tip(d);toast(flagOf(d.id)+' '+d.properties.n+(visited.has(d.id)?': já fui':': desmarcado como visitado'))}
+function toggleWish(d){if(visited.has(d.id)){flash(d.properties.n+' já está como visitado. Dois cliques desmarcam.');return}wish.has(d.id)?wish.delete(d.id):wish.add(d.id);saveWish();refreshPoly();renderWish();tip(d);toast(flagOf(d.id)+' '+d.properties.n+(wish.has(d.id)?': quero ir · toque duas vezes se já foi':': saiu da lista'))}
+function flash(t){const e=document.getElementById('wmsg');if(e){e.textContent=t;clearTimeout(flash.t);flash.t=setTimeout(()=>{e.textContent=''},3500)}toast(t)}
+function toast(t){const e=document.getElementById('toast');e.textContent=t;e.classList.add('on');clearTimeout(toast.t);toast.t=setTimeout(()=>e.classList.remove('on'),3200)}
+const isM=()=>matchMedia('(max-width:820px)').matches;
+const zf=()=>isM()?1.5:1;
+function setTab(t){document.body.dataset.tab=t;for(const b of document.querySelectorAll('#tabs button'))b.setAttribute('aria-pressed',String(b.dataset.t===t))}
+document.getElementById('tabs').addEventListener('click',e=>{const b=e.target.closest('button[data-t]');if(b)setTab(b.dataset.t)});
+setTab('globo');
+function mk(){const el=document.getElementById('mk');if(!el)return;const low=Math.min(...FLIGHTS.filter(f=>MP[f.id]).map(f=>MP[f.id][ym][0]));el.innerHTML=`<b>${document.getElementById('kC').textContent}</b> países · <b>${document.getElementById('kR').textContent}</b> continentes<br>voos desde <b>${brl(low)}</b> em ${mlab(ym)}`}
 const el=document.getElementById('globe');
 const G=Globe()(el)
  .globeImageUrl('night.jpg').backgroundImageUrl('sky.jpg')
@@ -298,7 +329,7 @@ const MAIN=[HOME,...Object.entries(AP).map(([code,a])=>({...a,code}))];
 function refreshCities(){G.pointsData([...MAIN,...hubs,...CITY]);const L=lvl===0?[]:lvl===1?CITY.filter(c=>!c.gen||c.cap||c.pop>=2):CITY;G.labelsData([...MAIN,...hubs,...L])}
 refreshCities();
 G.controls().autoRotate=true;G.controls().autoRotateSpeed=.35;
-G.pointOfView({lat:5,lng:-62,altitude:2.3});
+G.pointOfView({lat:isM()?-5:5,lng:-62,altitude:2.3*zf()});
 const resize=()=>G.width(innerWidth).height(innerHeight);addEventListener('resize',resize);resize();
 function refreshPoly(){G.polygonsData(feats)}
 
@@ -310,7 +341,7 @@ function renderChips(){
  const list=feats.concat(MICRO.map(m=>({id:m.id,properties:{n:m.n,r:m.r}}))).filter(f=>visited.has(f.id)).sort((a,b)=>a.properties.n.localeCompare(b.properties.n,'pt'));
  document.getElementById('chips').innerHTML=list.map(f=>`<span class="chip"><span class="cf" aria-hidden="true">${flagOf(f.id)}</span>${esc(f.properties.n)}${f.id==='BR'?'':`<button data-id="${esc(f.id)}" aria-label="Remover ${esc(f.properties.n)}">×</button>`}</span>`).join('');
  document.getElementById('kC').textContent=list.length;
- document.getElementById('kR').textContent=new Set(list.map(f=>f.properties.r).filter(Boolean)).size;
+ document.getElementById('kR').textContent=new Set(list.map(f=>f.properties.r).filter(Boolean)).size;mk();
 }
 function renderWish(){if(!feats.length)return;const list=feats.filter(f=>wish.has(f.id)).sort((a,b)=>a.properties.n.localeCompare(b.properties.n,'pt'));
  document.getElementById('wchips').innerHTML=list.length?list.map(f=>`<span class="chip w"><span class="cf" aria-hidden="true">${flagOf(f.id)}</span>${esc(f.properties.n)}<button data-id="${esc(f.id)}" aria-label="Tirar ${esc(f.properties.n)} da lista">×</button></span>`).join(''):'<span class="meta">Clique uma vez num país do globo para adicionar.</span>';
@@ -322,7 +353,7 @@ document.getElementById('addF').addEventListener('submit',e=>{e.preventDefault()
  const f=feats.find(x=>x.properties.n.toLowerCase()===v)||feats.find(x=>x.properties.n.toLowerCase().startsWith(v));
  if(f){visited.add(f.id);save();refreshPoly();renderChips();refreshCities();document.getElementById('addI').value=''}});
 
-function kpi(){const low=Math.min(...FLIGHTS.filter(f=>MP[f.id]).map(f=>MP[f.id][ym][0]));document.getElementById('kM').textContent=(low/1000).toFixed(1).replace('.',',')+' mil';document.getElementById('kMl').textContent='menor tarifa em '+mlab(ym)}
+function kpi(){const low=Math.min(...FLIGHTS.filter(f=>MP[f.id]).map(f=>MP[f.id][ym][0]));document.getElementById('kM').textContent=(low/1000).toFixed(1).replace('.',',')+' mil';document.getElementById('kMl').textContent='menor tarifa em '+mlab(ym);mk()}
 
 const pad=n=>String(n).padStart(2,'0');
 const mlab=k=>M[+k.slice(5)-1]+'/'+k.slice(2,4);
@@ -403,16 +434,16 @@ document.getElementById('years').addEventListener('click',e=>{const b=e.target.c
  const caps=TRIPS[yearSel].map(c=>CAP[c]).filter(Boolean);cur=null;hubs=[];refreshCities();
  G.pathsData(caps.map(c=>({...gc(HOME,c,90),yr:true})));
  const lat=caps.reduce((s,c)=>s+c.lat,0)/caps.length,lng=caps.reduce((s,c)=>s+c.lng,0)/caps.length;
- G.controls().autoRotate=false;setPressed('tS',false);G.pointOfView({lat:(lat+HOME.lat)/2,lng:(lng+HOME.lng)/2,altitude:2.2},1400)});
+ G.controls().autoRotate=false;setPressed('tS',false);G.pointOfView({lat:(lat+HOME.lat)/2,lng:(lng+HOME.lng)/2,altitude:2.2*zf()},1400);if(isM()){setTab('globo');toast(yearSel+': '+TRIPS[yearSel].map(c=>flagOf(c)).join(' '))}});
 const cardsEl=document.getElementById('cards');
-cardsEl.addEventListener('click',e=>{if(e.target.closest('a'))return;const c=e.target.closest('.card');if(c)select(c.dataset.id)});
+cardsEl.addEventListener('click',e=>{if(e.target.closest('a'))return;const c=e.target.closest('.card');if(!c)return;select(c.dataset.id);if(isM()){setTab('globo');const t=c.querySelector('.city'),pr=c.querySelector('.price');toast((t?t.textContent.replace(/^(\S+)/,'$1 '):'')+(pr?' · '+pr.textContent:'')+' · '+mlab(ym))}});
 cardsEl.addEventListener('keydown',e=>{if(e.key!=='Enter'&&e.key!==' ')return;const c=e.target.closest('.card');if(c&&e.target===c){e.preventDefault();select(c.dataset.id)}});
 
 let cur=null,t0=performance.now();
 function select(id,fly=true){sel=id;if(yearSel){yearSel=null;renderYears();refreshPoly()}const f=FLIGHTS.find(x=>x.id===id);cur=route(f);hubs=[...new Set(f.path||f.via||[])].filter(c=>HUB[c]&&!AP[c]).map(c=>({...HUB[c],hub:true}));refreshCities();G.pathsData([cur]);t0=performance.now();renderCards();
  if(!fly)return;
  const p=f.trip?{lat:20,lng:-70}:f.combo?{lat:15,lng:10}:(()=>{const a=AP[id];let lng=(HOME.lng+a.lng)/2;if(Math.abs(HOME.lng-a.lng)>180)lng+=180;return {lat:(HOME.lat+a.lat)/2,lng}})();
- G.controls().autoRotate=false;setPressed('tS',false);G.pointOfView({...p,altitude:['PEK','ALA','COMBO'].includes(id)?2.6:1.9},1400);}
+ G.controls().autoRotate=false;setPressed('tS',false);G.pointOfView({...p,altitude:(['PEK','ALA','COMBO'].includes(id)?2.6:1.9)*zf()},1400);}
 
 const plane=document.getElementById('plane');
 function tick(now){
